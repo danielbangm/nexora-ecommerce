@@ -14,7 +14,7 @@ services:
     ingressPath: /
 
   product-service:
-    replicas: 2
+    replicas: 3
     containerPort: 5001
     servicePort: 80
     healthPath: /health
