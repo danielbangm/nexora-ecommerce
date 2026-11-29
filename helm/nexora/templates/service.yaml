@@ -1,0 +1,18 @@
+{{- range $name, $service := .Values.services }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ if eq $name "frontend" }}frontend-service{{ else }}{{ $name }}{{ end }}
+  namespace: {{ $.Values.namespace }}
+  annotations:
+    alb.ingress.kubernetes.io/healthcheck-path: {{ $service.healthPath | quote }}
+spec:
+  type: ClusterIP
+  selector:
+    app: {{ $name }}
+  ports:
+    - protocol: TCP
+      port: {{ $service.servicePort }}
+      targetPort: {{ $service.containerPort }}
+{{- end }}

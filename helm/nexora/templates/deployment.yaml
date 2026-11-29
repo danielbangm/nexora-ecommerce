@@ -1,0 +1,45 @@
+{{- range $name, $service := .Values.services }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}-deployment
+  namespace: {{ $.Values.namespace }}
+  labels:
+    app: {{ $name }}
+spec:
+  replicas: {{ $service.replicas }}
+  selector:
+    matchLabels:
+      app: {{ $name }}
+  template:
+    metadata:
+      labels:
+        app: {{ $name }}
+    spec:
+      containers:
+        - name: {{ $name }}
+          image: "{{ $.Values.image.registry }}/{{ $name }}:{{ $.Values.image.tag }}"
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          {{- if $service.configMap }}
+          envFrom:
+            - configMapRef:
+                name: {{ $service.configMap }}
+          {{- end }}
+          ports:
+            - containerPort: {{ $service.containerPort }}
+          resources:
+            {{- toYaml $.Values.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: {{ $service.healthPath | quote }}
+              port: {{ $service.containerPort }}
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: {{ $service.healthPath | quote }}
+              port: {{ $service.containerPort }}
+            initialDelaySeconds: 10
+            periodSeconds: 10
+{{- end }}

@@ -1,0 +1,62 @@
+namespace: nexora
+
+image:
+  registry: 747030889682.dkr.ecr.us-east-1.amazonaws.com/nexora
+  tag: v1
+  pullPolicy: IfNotPresent
+
+services:
+  frontend:
+    replicas: 2
+    containerPort: 80
+    servicePort: 80
+    healthPath: /
+    ingressPath: /
+
+  product-service:
+    replicas: 2
+    containerPort: 5001
+    servicePort: 80
+    healthPath: /health
+    ingressPath: /api/products
+
+  user-service:
+    replicas: 2
+    containerPort: 5002
+    servicePort: 80
+    healthPath: /health
+    ingressPath: /api/users
+
+  cart-service:
+    replicas: 1
+    containerPort: 5003
+    servicePort: 80
+    healthPath: /health
+    ingressPath: /api/cart
+
+  order-service:
+    replicas: 1
+    containerPort: 5004
+    servicePort: 80
+    healthPath: /health
+    ingressPath: /api/orders
+    configMap: order-service-config
+
+resources:
+  requests:
+    cpu: "100m"
+    memory: "128Mi"
+  limits:
+    cpu: "250m"
+    memory: "256Mi"
+
+configMap:
+  PRODUCT_URL: "http://product-service"
+  USER_URL: "http://user-service"
+  CART_URL: "http://cart-service"
+
+ingress:
+  enabled: true
+  className: alb
+  scheme: internet-facing
+  targetType: ip
